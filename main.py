@@ -1,3 +1,6 @@
+from loaders import TextLoader, JSONLoader
+from pathlib import Path
+
 def display_choices():
     print(
         "===== DOCUMENT PROCESSOR =====",
@@ -26,27 +29,85 @@ def get_choice():
         return
 
     # Only allow menu options from 1 through 7.
-    if not 1 <= choice <= 7:
+    if not 1 <= choice <= 8:
         print("Invalid choice.")
         return
 
     # Return the validated menu choice to the calling function.
     return choice
 
-def handle_choice(choice):
-    actions = {
-        1: load_doc,
-        2: view_loaded_docs,
-        3: view_doc_contents,
-        4: analyze_doc,
-        5: search_docs,
-        6: remove_doc,
-        7: export_analysis_report,
+def load_doc(documents):
+    file_path = input("Enter file path: ").strip()
+    if file_path == "":
+        print("File path can't be empty")
+        return
+
+    try:
+        file_path = Path(file_path).resolve()
+    except OSError as error:
+        print(f"Unable to read file: {error}")
+        return
+
+    if not file_path.is_file():
+        print("Path does not exist or is not a file.")
+        return
+
+    for doc in documents.values():
+        if doc.path == file_path:
+            print("Error: Document already has been loaded. ")
+            return
+
+    loaders = {
+        ".txt": TextLoader(),
+        ".json": JSONLoader()
     }
 
-    actions[choice]()
+    loader = loaders.get(file_path.suffix.lower())
+
+    if loader is None:
+        print("Unsupported document type.")
+        return
+
+    try:
+        document = loader.load(file_path)
+    except FileNotFoundError:
+        print("File was deleted before it could be read.")
+        return
+    except PermissionError:
+        print("Insufficient permission to read the file.")
+        return
+    except UnicodeDecodeError:
+        print("File cannot be decoded using UTF-8.")
+        return
+    except json.JSONDecodeError:
+        print("Malformed JSON.")
+        return
+    except ValueError as error:
+        print(error)
+        return
+    except OSError:
+        print("Other operating system or file-related errors.")
+        return
+
+    documents[document.id] = document
+    print(f"ID {document.id}: {document.title} was successfully loaded.")
+
+def handle_choice(choice, documents):
+    actions = {
+        1: load_doc,
+        #2: view_loaded_docs,
+        #3: view_doc_contents,
+        #4: analyze_doc,
+        #5: search_docs,
+        #6: remove_doc,
+        #7: export_analysis_report,
+    }
+
+    actions[choice](documents)
 
 def main():
+    documents = {}
+
     while True:
         display_choices()
 
@@ -57,7 +118,7 @@ def main():
         elif choice is None:
             continue
 
-        handle_choice(choice)
+        handle_choice(choice, documents)
 
     print("Goodbye!")
 
