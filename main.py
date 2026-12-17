@@ -103,11 +103,34 @@ def view_loaded_docs(documents):
     for doc in documents.values():
         print(f"{doc.id:<5}{doc.title:<20}{doc.file_type.upper():<8}{len(doc.content.split()):<5}")
 
+def view_doc_contents(documents):
+    try:
+        doc_id = int(input("Enter document ID: "))
+    except ValueError:
+        print("Document ID has to be a valid integer.")
+        return
+    
+    if doc_id not in documents:
+        print("Document ID does not exist.")
+        return
+    document = documents[doc_id]
+    print(
+        "===== DOCUMENT CONTENT =====",
+        "",
+        f"Title: {document.title}",
+        f"File Type: {document.file_type.capitalize()}",
+        "",
+        f"{document.content}"
+        "",
+        "============================",
+        sep="\n"
+    )
+
 def handle_choice(choice, documents):
     actions = {
         1: load_doc,
         2: view_loaded_docs,
-        #3: view_doc_contents,
+        3: view_doc_contents,
         #4: analyze_doc,
         #5: search_docs,
         #6: remove_doc,
