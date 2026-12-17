@@ -92,10 +92,21 @@ def load_doc(documents):
     documents[document.id] = document
     print(f"ID {document.id}: {document.title} was successfully loaded.")
 
+def view_loaded_docs(documents):
+    if not documents:
+        print("No documents loaded.")
+        return
+
+    print("===== LOADED DOCUMENTS =====")
+    print(f"{'ID':<5}{'Title':<20}{'Type':<8}{'Words':<5}")
+    print("-" * 50)
+    for doc in documents.values():
+        print(f"{doc.id:<5}{doc.title:<20}{doc.file_type.upper():<8}{len(doc.content.split()):<5}")
+
 def handle_choice(choice, documents):
     actions = {
         1: load_doc,
-        #2: view_loaded_docs,
+        2: view_loaded_docs,
         #3: view_doc_contents,
         #4: analyze_doc,
         #5: search_docs,
