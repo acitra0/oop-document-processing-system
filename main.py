@@ -1,5 +1,6 @@
 from loaders import TextLoader, JSONLoader
 from pathlib import Path
+import json
 
 def display_choices():
     print(
@@ -126,12 +127,49 @@ def view_doc_contents(documents):
         sep="\n"
     )
 
+def analyze_doc(documents):
+    try:
+        doc_id = int(input("Enter document ID: "))
+    except ValueError:
+        print("Document ID has to be a valid integer.")
+        return
+    
+    if doc_id not in documents:
+        print("Document ID does not exist.")
+        return
+    
+    document = documents[doc_id]
+
+    print(
+        "===== DOCUMENT ANALYSIS =====",
+        "",
+        f"Document ID: {doc_id}",
+        f"Title: {document.title}",
+        f"File Type: {document.file_type.upper()}",
+        "",
+        f"Total Words: {document.total_words}",
+        f"Total Lines: {document.total_lines}",
+        f"Nonblank Lines: {document.nonblank_lines}",
+        f"Unique Words: {document.unique_words}",
+        f"Average Word Length: {document.avg_word_length}",
+        "",
+        f"Most Frequent Words:",
+        f"1. {document.frequent_words[0][0]:<20}{document.frequent_words[0][1]}",
+        f"2. {document.frequent_words[1][0]:<20}{document.frequent_words[1][1]}",
+        f"3. {document.frequent_words[2][0]:<20}{document.frequent_words[2][1]}",
+        f"4. {document.frequent_words[3][0]:<20}{document.frequent_words[3][1]}",
+        f"5. {document.frequent_words[4][0]:<20}{document.frequent_words[4][1]}",
+        "",
+        "=============================",
+        sep="\n"
+    )
+
 def handle_choice(choice, documents):
     actions = {
         1: load_doc,
         2: view_loaded_docs,
         3: view_doc_contents,
-        #4: analyze_doc,
+        4: analyze_doc,
         #5: search_docs,
         #6: remove_doc,
         #7: export_analysis_report,
